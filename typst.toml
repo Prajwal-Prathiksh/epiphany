@@ -11,7 +11,7 @@ keywords = ["exposition", "explainer", "storyboard", "pseudocode", "algorithm", 
 categories = ["report", "components", "visualization"]
 disciplines = ["computer-science", "mathematics", "engineering", "physics"]
 compiler = "0.15.0"
-exclude = [".github", ".gitignore", ".typst-version", "AGENTS.md", "gallery", "scripts", "tests"]
+exclude = [".github", ".gitignore", ".typst-version", "AGENTS.md", "TODO.md", "gallery", "scripts", "tests"]
 
 [template]
 path = "template"
