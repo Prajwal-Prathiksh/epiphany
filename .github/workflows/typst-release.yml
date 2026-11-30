@@ -1,0 +1,87 @@
+# Watches for Typst releases newer than the pinned version (.typst-version). Every Monday it looks
+# up Typst's latest release; when that is newer and no issue names it yet, it runs scripts/check.sh
+# with it and opens an issue saying whether the package still builds without warnings, with the
+# steps to move the pin. GitHub emails the repository's watchers (its owner, by default) about the
+# new issue.
+#
+# GitHub turns scheduled workflows off after 60 days without a commit to a public repository, and
+# emails a warning first; re-enabling it is one click in the Actions tab.
+name: Typst release
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the latest Typst with the pinned one
+        id: versions
+        run: |
+          latest="$(gh api repos/typst/typst/releases/latest --jq .tag_name)"
+          latest="${latest#v}"
+          pinned="$(cat .typst-version)"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          title="Typst $latest is out (pinned: $pinned)"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+          # A release counts as new when it sorts after the pin and no issue (open or closed) has
+          # named it, so each release is announced once.
+          newest="$(printf '%s\n%s\n' "$pinned" "$latest" | sort -V | tail -1)"
+          known="$(gh issue list --state all --search "\"Typst $latest is out\" in:title" --json number --jq length)"
+          if [ "$newest" = "$latest" ] && [ "$latest" != "$pinned" ] && [ "$known" = 0 ]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing new: latest $latest, pinned $pinned, issues naming it: $known."
+          fi
+
+      - name: Install the new Typst
+        if: steps.versions.outputs.new == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/typst"
+          curl -fsSL "https://github.com/typst/typst/releases/download/v${{ steps.versions.outputs.latest }}/typst-x86_64-unknown-linux-musl.tar.xz" \
+            | tar -xJ -C "$RUNNER_TEMP/typst" --strip-components=1
+          echo "$RUNNER_TEMP/typst" >> "$GITHUB_PATH"
+
+      - name: Check the package with it
+        id: check
+        if: steps.versions.outputs.new == 'true'
+        run: |
+          if scripts/check.sh > check.log 2>&1; then echo "passed=true" >> "$GITHUB_OUTPUT"; else echo "passed=false" >> "$GITHUB_OUTPUT"; fi
+          cat check.log
+
+      - name: Open an issue
+        if: steps.versions.outputs.new == 'true'
+        run: |
+          latest="${{ steps.versions.outputs.latest }}"
+          if [ "${{ steps.check.outputs.passed }}" = true ]; then
+            result="The package and the template build with Typst $latest without warnings."
+          else
+            result="**The check fails with Typst $latest**; its output is below."
+          fi
+          {
+            echo "Typst [$latest](https://github.com/typst/typst/releases/tag/v$latest) is released; epiphany pins ${{ steps.versions.outputs.pinned }}."
+            echo
+            echo "$result"
+            echo
+            echo "To move the pin: read the release notes (the HTML section especially), set \`.typst-version\` to \`$latest\`, run \`scripts/check.sh --update\`, look at the pages that changed in \`tests/ref/\`, and commit. If the package now needs a feature of this release, raise \`compiler\` in \`typst.toml\` in a new minor version."
+            echo
+            echo "<details><summary>scripts/check.sh with Typst $latest</summary>"
+            echo
+            echo '```'
+            tail -n 60 check.log
+            echo '```'
+            echo "</details>"
+          } > body.md
+          gh issue create --title "${{ steps.versions.outputs.title }}" --body-file body.md

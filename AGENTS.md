@@ -71,8 +71,10 @@ in their import. That makes the published surface a contract:
   breaking change is a minor version, and the changelog says how to migrate.
 - **Typst versions.** `compiler` in `typst.toml` is the oldest Typst the package supports;
   `.typst-version` is the version references are made with and CI pins. CI also builds with the
-  latest Typst, so a new release's effects show up here first. Raising `compiler` is a minor
-  version. To use a feature only some versions have, compare `sys.version`.
+  latest Typst, so a new release's effects show up here first, and a weekly workflow
+  (`.github/workflows/typst-release.yml`) opens an issue for each new Typst release with the
+  check's result on it. Raising `compiler` is a minor version. To use a feature only some versions
+  have, compare `sys.version`.
 - **Release steps**: update `CHANGELOG.md` and `version` in `typst.toml` (and the version in every
   `@preview/epiphany:` import in `template/`, `gallery/` and the README), run
   `scripts/check.sh --update`, review, commit, tag `vX.Y.Z`, then submit the package directory
