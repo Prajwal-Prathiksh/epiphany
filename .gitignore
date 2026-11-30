@@ -1,0 +1,7 @@
+# The checkout linked as @preview/epiphany for local builds (scripts/lib.sh)
+.typst-packages/
+# Build outputs: scripts' working files and the gallery website
+out/
+site/
+# One-off work (see AGENTS.md)
+scratch/
