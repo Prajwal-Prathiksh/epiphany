@@ -1,0 +1,800 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Method name: what it computes and how</title><meta name="authors" content="Your name"><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style></head><body><style>/* epiphany on the web: styles for the elements the package's primitives write in HTML export
+   (classes `ep-*`). A standalone document carries this file inside it (`report(web: (standalone:
+   true))`); a site that hosts documents includes it instead, and restyles them by overriding the
+   custom properties below on `.ep-doc` (colours, fonts, widths). Every colour has a light and a
+   dark value and follows the reader's colour scheme, or the host's. */
+
+.ep-doc {
+  /* Colours by role, as in the PDF theme (src/theme.typ); a document's `theme` overrides arrive
+     as inline custom properties on this element. */
+  --ep-accent: light-dark(#1f4e79, #7cb7e0);
+  --ep-muted: light-dark(#5f646b, #a0a5ad);
+  --ep-comment: light-dark(#6f747a, #8f949b);
+  --ep-dimmed: light-dark(#a9abae, #5c6067);
+  --ep-focus: light-dark(#fdf0c8, #3a3016);
+  --ep-focus-rule: light-dark(#d39b00, #e0b040);
+  --ep-danger: light-dark(#a1260d, #ff8a62);
+  --ep-definition: light-dark(#1f4e79, #9cc3e6);
+  --ep-result: light-dark(#3a6b1f, #8fd06a);
+  --ep-invariant: light-dark(#8a5a00, #e3b04b);
+  --ep-implementation: light-dark(#5b3f8c, #b49be6);
+  /* The web's own: text, rules, panels, code, and the page under a standalone document. */
+  --ep-ink: light-dark(#1d1f22, #e8e6e1);
+  --ep-line: light-dark(#e3e0da, #2c3138);
+  --ep-panel: light-dark(#fffefb, #1c2027);
+  --ep-code-bg: light-dark(#f8f6f1, #191d23);
+  --ep-page: light-dark(#fbfaf8, #121417);
+  /* Fonts: a document's `fonts` override the first entry of each stack. */
+  --ep-font-body: ui-sans-serif;
+  --ep-font-mono: ui-monospace;
+  --ep-font-math: 'New Computer Modern Math';
+  /* The reading column, and the wider band that pictures, steps and live figures use. */
+  --ep-measure: 44rem;
+  --ep-wide: min(62rem, 100vw - 2.5rem);
+
+  max-width: var(--ep-measure);
+  margin: 0 auto 4rem;
+  font-family: var(--ep-font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1.075rem;
+  line-height: 1.68;
+  color: var(--ep-ink);
+}
+
+.ep-doc code,
+.ep-doc pre {
+  font-family: var(--ep-font-mono), ui-monospace, monospace;
+  font-size: 0.86em;
+}
+
+.ep-doc math {
+  font-family: var(--ep-font-math), math;
+  font-size: 1.08em;
+}
+
+.ep-doc a {
+  color: var(--ep-accent);
+  text-underline-offset: 0.2em;
+}
+
+.ep-doc :focus-visible {
+  outline: 2px solid var(--ep-accent);
+  outline-offset: 3px;
+}
+
+/* A standalone document is the whole page: it brings its own page colour and margins. */
+html:has(.ep-doc) {
+  color-scheme: light dark;
+}
+
+body:has(> .ep-doc) {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  /* The same value as --ep-page, which is defined on .ep-doc and so out of the body's reach. */
+  background: light-dark(#fbfaf8, #121417);
+}
+
+/* ---- Title block ---- */
+.ep-head {
+  margin: 2rem 0 1.25rem;
+}
+
+.ep-doc .ep-kicker {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ep-invariant);
+}
+
+.ep-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.ep-doc .ep-subtitle {
+  margin: 1.1rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--ep-muted);
+}
+
+.ep-doc .ep-byline {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ep-muted);
+}
+
+.ep-doc .ep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.25rem 0 2rem;
+}
+
+/* `.ep-doc` raises these above `.ep-doc a`, which would recolour a link button. */
+.ep-doc .ep-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.5rem;
+  padding: 0 1.05rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 999px;
+  background: var(--ep-panel);
+  color: var(--ep-ink);
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), border-color 0.2s;
+}
+
+.ep-doc .ep-button:hover {
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--ep-accent) 60%, var(--ep-line));
+  text-decoration: none;
+}
+
+.ep-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ep-doc .ep-pdf {
+  border-color: var(--ep-accent);
+  background: var(--ep-accent);
+  color: var(--ep-page);
+}
+
+.ep-abstract {
+  margin: 0 0 1.5rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* The contents: Typst writes a <nav> with a heading and a list. */
+.ep-toc nav {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 16px;
+  background: var(--ep-panel);
+}
+
+.ep-toc h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-toc ol {
+  margin: 0;
+  padding: 0;
+}
+
+.ep-toc li a {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  color: var(--ep-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ep-toc .prefix {
+  min-width: 1.2rem;
+  color: var(--ep-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists of figures, tables and algorithms (`report(lists: ...)`): folded away under the contents,
+   since a web reader scrolls to a figure rather than looking it up by page. */
+.ep-lists {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 16px;
+  background: var(--ep-panel);
+}
+
+.ep-lists summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-lists nav h2 {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--ep-ink);
+}
+
+.ep-lists ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ep-lists li a {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.15rem 0;
+  font-size: 0.95rem;
+  color: var(--ep-ink);
+  text-decoration: none;
+}
+
+.ep-lists li a:hover,
+.ep-toc li a:hover {
+  color: var(--ep-accent);
+}
+
+/* ---- Sections ---- */
+.ep-doc > h2,
+.ep-doc > h3 {
+  color: var(--ep-ink);
+  text-transform: none;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 1rem;
+}
+
+.ep-doc > h2 {
+  margin: 3.5rem 0 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.ep-doc > h3 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.ep-doc p {
+  margin: 0 0 1em;
+}
+
+.ep-question {
+  margin: 0.25rem 0 1.5rem;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent);
+  font-size: 1.22rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ep-accent);
+}
+
+.ep-takeaway {
+  margin: 1.75rem 0 2rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ep-accent) 10%, var(--ep-panel));
+}
+
+.ep-takeaway strong {
+  color: var(--ep-accent);
+}
+
+/* ---- Pictures: scenes, filmstrips, cards, live figures ---- */
+/* Wide elements break out of the reading column, centred on it. */
+.ep-scene,
+.ep-step,
+.ep-algorithm,
+.ep-doc > figure,
+.ep-cards {
+  width: var(--ep-wide);
+  margin-inline: calc((100% - var(--ep-wide)) / 2);
+}
+
+.ep-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--picture, 44%);
+  gap: 2rem;
+  align-items: center;
+  margin-block: 1.75rem;
+}
+
+.ep-scene.ep-picture-left {
+  grid-template-columns: var(--picture, 44%) minmax(0, 1fr);
+}
+
+.ep-scene.ep-picture-left .ep-picture {
+  order: -1;
+}
+
+/* Typst's drawings: inline SVGs sized in pt; they scale to their column. Black marks (labels and
+   rules Typst draws in its default ink) follow the page's ink, so they stay legible in dark. */
+.ep-picture svg,
+.ep-frame svg,
+.ep-live-still svg {
+  display: block;
+  width: min(100%, 24rem) !important;
+  height: auto !important;
+  margin: 0 auto;
+}
+
+.ep-doc svg [fill='#000000'] {
+  fill: var(--ep-ink);
+}
+
+.ep-doc svg [stroke='#000000'] {
+  stroke: var(--ep-ink);
+}
+
+.ep-filmstrip {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+.ep-frame {
+  flex: 1 1 0;
+  min-width: 8rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ep-muted);
+}
+
+.ep-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.ep-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 14px;
+  background: var(--ep-panel);
+  font-size: 0.95rem;
+}
+
+.ep-card strong {
+  display: block;
+  color: var(--ep-accent);
+}
+
+.ep-doc figure {
+  margin-block: 2rem;
+}
+
+.ep-doc figure > figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--ep-muted);
+}
+
+.ep-swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin: 0 0.1em;
+  border-radius: 50%;
+  background: var(--swatch);
+  vertical-align: 0.02em;
+}
+
+.ep-swatch-cross {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--swatch);
+  font-weight: 800;
+}
+
+.ep-swatch-line,
+.ep-swatch-dash {
+  width: 1.1em;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px solid var(--swatch);
+  vertical-align: 0.3em;
+}
+
+.ep-swatch-dash {
+  border-top-style: dashed;
+}
+
+/* ---- Words beside symbols ---- */
+.ep-translate table {
+  width: 100%;
+  margin: 1.25rem 0 1.75rem;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+
+.ep-translate th {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 2px solid var(--ep-ink);
+  text-align: left;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ep-muted);
+}
+
+.ep-translate td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--ep-line);
+  vertical-align: middle;
+}
+
+/* ---- Formal statements and callouts ---- */
+.ep-env,
+.ep-callout {
+  --tone: var(--ep-accent);
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--tone);
+  border-radius: 4px 14px 14px 4px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--ep-panel));
+}
+
+.ep-env-name,
+.ep-callout > strong {
+  color: var(--tone);
+}
+
+.ep-definition { --tone: var(--ep-definition); }
+.ep-lemma,
+.ep-theorem,
+.ep-proposition { --tone: var(--ep-result); }
+.ep-invariant { --tone: var(--ep-invariant); }
+.ep-danger { --tone: var(--ep-danger); }
+.ep-implementation { --tone: var(--ep-implementation); }
+
+.ep-proof {
+  margin: -0.5rem 0 1.5rem;
+}
+
+.ep-qed {
+  float: right;
+  color: var(--ep-muted);
+}
+
+/* ---- Algorithms and storyboard steps ---- */
+.ep-algorithm {
+  margin-block: 2rem;
+  border-top: 2px solid var(--ep-ink);
+  border-bottom: 2px solid var(--ep-ink);
+}
+
+.ep-algorithm > figcaption {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--ep-line);
+  font-size: 0.95rem;
+  text-align: left !important;
+  color: var(--ep-ink) !important;
+}
+
+.ep-code {
+  padding: 0.6rem 0;
+  font-size: 0.97rem;
+  line-height: 1.5;
+}
+
+.ep-line {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.12rem 0.5rem 0.12rem 0;
+  border-left: 3px solid transparent;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.ep-n {
+  text-align: right;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ep-muted);
+}
+
+.ep-body {
+  padding-left: calc(var(--depth, 0) * 1.4rem);
+}
+
+.ep-note {
+  font-size: 0.88em;
+  font-style: italic;
+  color: var(--ep-muted);
+}
+
+.ep-note::before {
+  content: '// ';
+}
+
+.ep-focus,
+.ep-line.ep-live-on {
+  border-left-color: var(--ep-focus-rule);
+  background: var(--ep-focus);
+}
+
+.ep-dim {
+  color: color-mix(in srgb, var(--ep-ink) 38%, transparent);
+}
+
+.ep-elided {
+  color: var(--ep-muted);
+}
+
+.ep-step {
+  margin-block: 2rem;
+}
+
+.ep-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ep-line);
+}
+
+.ep-step-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--ep-accent);
+  color: var(--ep-page);
+  font-size: 0.85rem;
+  font-weight: 800;
+  translate: 0 0.25rem;
+}
+
+.ep-step-title {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.ep-step-ref {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.ep-step-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.ep-step-text .ep-code {
+  padding: 0.5rem 0;
+  border-radius: 12px;
+  background: var(--ep-code-bg);
+  font-size: 0.88rem;
+}
+
+.ep-narration {
+  margin-top: 0.9rem;
+}
+
+/* ---- Live figures ---- */
+ep-live {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--ep-line);
+  border-radius: 20px;
+  background: var(--ep-panel);
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.35);
+}
+
+ep-live[data-ready] .ep-live-still {
+  display: none;
+}
+
+/* The element a widget draws in (web/live.js). */
+.ep-live-stage {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+/* ---- Narrow screens: pictures under their words ---- */
+@media (max-width: 52rem) {
+  .ep-scene,
+  .ep-scene.ep-picture-left,
+  .ep-step-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .ep-scene.ep-picture-left .ep-picture {
+    order: 0;
+  }
+
+  ep-live {
+    padding: 0.9rem;
+  }
+}
+
+/* A phone has no room for frames side by side: they follow each other down the page, at a size
+   where a drawing stays legible. */
+@media (max-width: 36rem) {
+  .ep-filmstrip {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .ep-frame {
+    width: 100%;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-doc * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style><script type="module">// epiphany's live figures on the web: the <ep-live> element that the package's `live` primitive
+// writes in HTML export, and the registry pages use to supply the widget behind each one.
+//
+//   import { register, lightLines } from '.../web/live.js';
+//   register('solver', () => import('./solver.js'));     // loaded when the figure nears the screen
+//   register('counter', { mount(stage, props, figure) { ... } });
+//
+// A widget is an object, or a module, with `mount(stage, props, figure)`: `stage` is an empty
+// element to draw in, `props` the figure's props from the document, `figure` the <ep-live>
+// element. Once it mounts, the element gets `data-ready` and its still picture is hidden.
+// A standalone document carries this file inline, and also finds the registry at
+// `globalThis.epiphany`, for scripts that are not modules.
+
+/** Every registered widget, by figure name: an object with `mount`, or a function that loads one. */
+const widgets = new Map();
+/** Figures that came into view before their widget was registered, by name. */
+const waiting = new Map();
+
+/**
+ * Supplies the widget for the figures named `name`: an object (or module) with
+ * `mount(stage, props, figure)`, or a function that returns one or a promise of one (a dynamic
+ * import, so a widget's code loads only when its figure nears the screen). Mounts any figure of
+ * that name already waiting.
+ */
+export function register(name, widget) {
+  widgets.set(name, widget);
+  for (const figure of waiting.get(name) ?? []) start(figure, widget);
+  waiting.delete(name);
+}
+
+/**
+ * Lights up lines `lines` (numbers as the pseudocode shows them) of the algorithm labelled
+ * `label` (`<alg:...>` in the document, without the angle brackets), and turns the light off on
+ * its other lines; an empty list clears it. Lets a figure show which lines it is running.
+ */
+export function lightLines(label, lines) {
+  document.querySelectorAll(`.ep-algorithm[data-label="${CSS.escape(label)}"] .ep-line[data-n]`).forEach((line) => {
+    line.classList.toggle('ep-live-on', lines.includes(Number(line.dataset.n)));
+  });
+}
+
+/** Mounts `widget` in `figure` once: loads it if it is a loader, then hides the still picture. */
+async function start(figure, widget) {
+  if (figure.dataset.ready !== undefined || figure.dataset.starting) return;
+  figure.dataset.starting = '';
+  let props = {};
+  try { props = JSON.parse(figure.getAttribute('props') ?? '{}'); } catch { /* no props */ }
+  const loaded = typeof widget === 'function' ? await widget() : widget;
+  // A module namespace has the widget as its default export, or exports `mount` itself.
+  const owner = typeof loaded.mount === 'function' ? loaded : loaded.default;
+  if (typeof owner?.mount !== 'function') throw new Error(`epiphany: the widget for "${figure.getAttribute('name')}" has no mount function`);
+  const stage = document.createElement('div');
+  stage.className = 'ep-live-stage';
+  figure.append(stage);
+  owner.mount(stage, props, figure);
+  figure.dataset.ready = '';
+  delete figure.dataset.starting;
+}
+
+class EpLive extends HTMLElement {
+  connectedCallback() {
+    // A figure starts when it comes within a screen or so of the viewport, not on page load.
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      const name = this.getAttribute('name');
+      const widget = widgets.get(name);
+      if (widget) start(this, widget);
+      else waiting.set(name, [...(waiting.get(name) ?? []), this]);
+    }, { rootMargin: '400px 0px' });
+    seen.observe(this);
+  }
+}
+
+if (!customElements.get('ep-live')) customElements.define('ep-live', EpLive);
+globalThis.epiphany ??= { register, lightLines };
+</script><article class="ep-doc"><header class="ep-head"><h1 class="ep-title">Method name: what it computes and how</h1><p class="ep-subtitle">An explainer for the paper that introduced it</p><p class="ep-byline">Your name, Your group · November 2026</p></header><section class="ep-abstract">What the method does, who this document is for, and what it explains.</section><nav class="ep-toc"><nav role="doc-toc"><h2>Contents</h2><ol style="list-style-type: none"><li><a href="#loc-1"><span class="prefix">1</span> The problem</a></li></ol></nav></nav><h2 id="loc-1">1 The problem</h2><div class="ep-question">The question a reader should be able to answer by the end of this section.</div><div class="ep-scene" style="--picture: 44%"><div class="ep-words">Show the situation before naming anything: what the reader sees in the picture, and why the obvious approach is not enough.</div><div class="ep-picture"><svg style="overflow: visible; width: 15.461703651em; height: 9.01932713em; display: block" viewBox="0 0 170.078740157 99.212598425" width="170.078740157pt" height="99.212598425pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:h5="http://www.w3.org/1999/xhtml"><path fill="#ebebeb" fill-rule="nonzero" d="M 0 0m 0 4c 0 -2.209138999 1.790861001 -4 4 -4h 162.078740157c 2.209138999 0 4 1.790861001 4 4v 91.212598425c 0 2.209138999 -1.790861001 4 -4 4h -162.078740157c -2.209138999 0 -4 -1.790861001 -4 -4Z "/><g transform="matrix(1 0 0 -1 11.311870079 53.225299213)"><use xlink:href="#g9787446D80B11CDE2529516BF2D1ACCA" x="0" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gF9560AC257AD9BBCF737B0F29E336B2F" x="7.777" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gDD50B131DFBA2C7EA73123CA4C98C33" x="13.486" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g3CE57ED74C3DBA63F54F2735C0855367" x="16.467" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gB38329E71763B8BD4CF776D24C5AFFE1" x="21.175" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g8FE23DF7094EE2D558758B421CB0DF33" x="24.651" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gD91D82170ED5F219BEA1B53E81DC19AF" x="30.492" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="34.496" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g5E76F8DBE7C3C7A9A461E8EC1D70F6FB" x="42.163" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gD14A2C15FA7E7E6DA17092C3143CABC8" x="47.707" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gB38329E71763B8BD4CF776D24C5AFFE1" x="53.867" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g525D29E90AD4E5DCC336104F62B1760B" x="57.343" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="63.261" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gD91D82170ED5F219BEA1B53E81DC19AF" x="70.928" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g8FE23DF7094EE2D558758B421CB0DF33" x="75.02" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gEB245AFE22C398BE296AC5F7AF6ADF12" x="80.861" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gEB245AFE22C398BE296AC5F7AF6ADF12" x="86.823" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gDD50B131DFBA2C7EA73123CA4C98C33" x="92.785" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gEB245AFE22C398BE296AC5F7AF6ADF12" x="95.766" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gEEC20B8710F33D8A6862F31BD530D033" x="101.728" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="109.978" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g4FC526A993AC97C2A7055B69F4E908C9" x="114.818" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g9787446D80B11CDE2529516BF2D1ACCA" x="120.208" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gF9510C9866DCA99AFC3FC8A8DB318BDC" x="125.235" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gF9560AC257AD9BBCF737B0F29E336B2F" x="133.925" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g36F90904A4043C6A677E73471A30013F" x="139.634" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="142.538" y="0" fill="#000000" fill-rule="nonzero"/></g><defs><symbol id="g9787446D80B11CDE2529516BF2D1ACCA" overflow="visible"><path d="M 0 0m 3.223 0.528c 0.066 -0.341 0.187 -0.638 0.737 -0.638c 0.418 0 0.814 0.187 1.045 0.407c -0.022 0.132 -0.066 0.231 -0.187 0.297c -0.077 -0.066 -0.264 -0.176 -0.407 -0.176c -0.319 0 -0.33 0.429 -0.33 0.935v 1.617c 0 1.562 -0.858 1.859 -1.661 1.859c -0.902 0 -1.815 -0.594 -1.815 -1.221c 0 -0.264 0.132 -0.396 0.385 -0.396c 0.319 0 0.517 0.231 0.517 0.374c 0 0.077 -0.011 0.154 -0.033 0.198c -0.011 0.033 -0.022 0.099 -0.022 0.22c 0 0.341 0.462 0.462 0.88 0.462c 0.374 0 0.891 -0.187 0.891 -1.43c 0 -0.077 -0.033 -0.121 -0.066 -0.132l -0.946 -0.231c -1.056 -0.264 -1.815 -0.847 -1.815 -1.595c 0 -0.902 0.616 -1.188 1.386 -1.188c 0.385 0 0.715 0.088 1.199 0.462l 0.22 0.176Z m 0 2.035v -1.452c 0 -0.143 -0.066 -0.22 -0.154 -0.286c -0.286 -0.231 -0.66 -0.484 -0.968 -0.484c -0.55 0 -0.792 0.44 -0.792 0.781c 0 0.495 0.231 1.001 1.045 1.21Z "/></symbol><symbol id="gF9560AC257AD9BBCF737B0F29E336B2F" overflow="visible"><path d="M 0 0m 1.716 4.048c -0.011 0.33 -0.033 0.616 -0.088 0.726c -0.022 0.055 -0.044 0.088 -0.132 0.088c -0.308 -0.121 -0.594 -0.22 -1.353 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.594 -0.055 0.715 -0.11 0.715 -0.748v -4.697c 0 -0.913 -0.121 -0.968 -0.792 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.385 0.011 0.792 0.022 1.232 0.022c 0.44 0 0.968 -0.011 1.331 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.781 0.044 -0.902 0.088 -0.902 1.001v 1.188c 0 0.143 0.044 0.132 0.154 0.088c 0.275 -0.11 0.605 -0.176 0.957 -0.176c 0.616 0 1.166 0.187 1.617 0.616c 0.517 0.506 0.814 1.188 0.814 2.079c 0 1.166 -0.825 2.244 -1.947 2.244c -0.506 0 -1.067 -0.33 -1.507 -0.825c -0.066 -0.066 -0.11 -0.066 -0.121 0.044Z m 0.209 -0.407c 0.286 0.352 0.792 0.682 1.111 0.682c 0.704 0 1.309 -0.792 1.309 -2.035c 0 -0.902 -0.319 -2.024 -1.551 -2.024c -0.198 0 -0.583 0.055 -0.781 0.231c -0.22 0.198 -0.264 0.264 -0.264 0.66v 2.002c 0 0.231 0.044 0.33 0.176 0.484Z "/></symbol><symbol id="gDD50B131DFBA2C7EA73123CA4C98C33" overflow="visible"><path d="M 0 0m 1.991 1.342v 2.189c 0 0.55 0.044 1.254 0.044 1.254c 0 0.044 -0.055 0.077 -0.143 0.077c -0.308 -0.121 -0.748 -0.22 -1.507 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.605 -0.055 0.715 -0.121 0.715 -0.748v -2.145c 0 -0.913 -0.121 -0.946 -0.792 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.363 0.011 0.792 0.022 1.232 0.022c 0.44 0 0.858 -0.011 1.221 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.671 0.044 -0.792 0.088 -0.792 1.001Z m -1.001 5.247c 0 -0.286 0.264 -0.572 0.528 -0.572c 0.308 0 0.572 0.297 0.572 0.528c 0 0.264 -0.231 0.572 -0.528 0.572c -0.264 0 -0.572 -0.264 -0.572 -0.528Z "/></symbol><symbol id="g3CE57ED74C3DBA63F54F2735C0855367" overflow="visible"><path d="M 0 0m 4.378 1.001c -0.044 0.099 -0.132 0.143 -0.231 0.154c -0.374 -0.484 -0.847 -0.726 -1.32 -0.726c -0.803 0 -1.474 0.814 -1.474 2.101c 0 1.21 0.528 1.936 1.254 1.936c 0.649 0 0.737 -0.385 0.781 -0.77c 0.033 -0.297 0.187 -0.396 0.418 -0.396c 0.231 0 0.539 0.143 0.539 0.484c 0 0.605 -0.627 1.045 -1.683 1.045c -1.089 0 -2.255 -0.979 -2.255 -2.541c 0 -1.419 0.792 -2.398 2.178 -2.398c 0.66 0 1.243 0.209 1.793 1.111Z "/></symbol><symbol id="gB38329E71763B8BD4CF776D24C5AFFE1" overflow="visible"><path d="M 0 0m 0.473 4.719c -0.154 0 -0.198 -0.132 -0.198 -0.22v -0.143c 0 -0.055 0.011 -0.066 0.055 -0.066h 0.649v -3.311c 0 -0.781 0.341 -1.089 0.847 -1.089c 0.506 0 1.056 0.242 1.485 0.726c -0.022 0.11 -0.088 0.176 -0.198 0.187c -0.286 -0.22 -0.616 -0.308 -0.902 -0.308c -0.297 0 -0.363 0.33 -0.363 1.012v 2.783h 1.144c 0.11 0 0.264 0.044 0.264 0.143v 0.22c 0 0.044 -0.033 0.066 -0.088 0.066h -1.32v 0.429c 0 0.715 0.044 1.155 0.044 1.155c 0 0.066 -0.033 0.099 -0.088 0.099c -0.044 0 -0.143 -0.044 -0.242 -0.099c -0.121 -0.066 -0.231 -0.121 -0.374 -0.154c -0.132 -0.044 -0.242 -0.077 -0.242 -0.154c 0 -0.132 0.033 -0.055 0.033 -1.276Z "/></symbol><symbol id="g8FE23DF7094EE2D558758B421CB0DF33" overflow="visible"><path d="M 0 0m 2.387 -0.11c 0.429 0 0.946 0.22 1.485 0.66c 0.055 0.044 0.154 0.066 0.165 -0.011c 0.033 -0.275 0.121 -0.649 0.121 -0.649c 0.088 -0.033 0.143 -0.022 0.209 0c 0.242 0.198 0.627 0.363 1.298 0.44c 0.066 0.066 0.066 0.231 0 0.297c -0.704 0.055 -0.803 0.264 -0.803 0.803v 2.112c 0 0.33 0.044 1.133 0.044 1.133c 0 0.033 -0.033 0.066 -0.088 0.066c -0.055 -0.011 -0.22 -0.022 -0.385 -0.022c -0.352 0 -0.748 0.011 -1.122 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.539 -0.033 0.682 -0.165 0.682 -0.891v -2.123c 0 -0.209 -0.022 -0.297 -0.176 -0.429c -0.407 -0.352 -0.825 -0.528 -1.1 -0.528c -0.33 0 -0.88 0.154 -0.88 1.133v 2.002c 0 0.33 0.044 1.133 0.044 1.133c 0 0.033 -0.033 0.066 -0.088 0.066c -0.055 -0.011 -0.22 -0.022 -0.385 -0.022c -0.352 0 -0.748 0.011 -1.122 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.528 -0.044 0.682 -0.165 0.682 -0.88v -2.112c 0 -0.759 0.33 -1.496 1.419 -1.496Z "/></symbol><symbol id="gD91D82170ED5F219BEA1B53E81DC19AF" overflow="visible"><path d="M 0 0m 1.936 3.938c -0.022 0.44 -0.033 0.726 -0.088 0.836c -0.022 0.055 -0.044 0.088 -0.132 0.088c -0.308 -0.121 -0.594 -0.22 -1.353 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.594 -0.055 0.715 -0.11 0.715 -0.748v -2.145c 0 -0.913 -0.132 -0.957 -0.814 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.385 0.011 0.814 0.022 1.254 0.022c 0.44 0 0.946 -0.011 1.331 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.77 0.055 -0.902 0.088 -0.902 1.001v 1.529c 0 0.286 0.132 0.539 0.264 0.737c 0.121 0.176 0.374 0.539 0.506 0.539c 0.099 0 0.198 -0.022 0.286 -0.143c 0.077 -0.11 0.209 -0.253 0.396 -0.253c 0.264 0 0.517 0.275 0.517 0.55c 0 0.209 -0.198 0.528 -0.66 0.528c -0.517 0 -0.968 -0.484 -1.221 -0.913c -0.066 -0.121 -0.121 -0.033 -0.121 0.022Z "/></symbol><symbol id="gBFE09989B12480F1B7796D69E0D7287C" overflow="visible"><path d="M 0 0m 4.246 1.023c -0.407 -0.418 -0.726 -0.594 -1.364 -0.594c -0.396 0 -0.858 0.231 -1.199 0.792c -0.22 0.363 -0.352 0.869 -0.352 1.507l 2.926 -0.022c 0.132 0 0.209 0.066 0.209 0.187c 0 0.924 -0.33 1.914 -1.859 1.914c -0.957 0 -2.2 -0.913 -2.2 -2.585c 0 -0.616 0.154 -1.21 0.517 -1.628c 0.374 -0.44 0.891 -0.704 1.683 -0.704c 0.836 0 1.43 0.385 1.87 0.957c -0.033 0.11 -0.099 0.165 -0.231 0.176Z m -2.882 2.079c 0.209 1.243 0.979 1.342 1.243 1.342c 0.418 0 0.913 -0.231 0.913 -1.155c 0 -0.099 -0.044 -0.154 -0.165 -0.154Z "/></symbol><symbol id="g5E76F8DBE7C3C7A9A461E8EC1D70F6FB" overflow="visible"><path d="M 0 0m 0.451 2.255c 0 -1.122 0.748 -2.365 2.31 -2.365c 0.704 0 1.243 0.253 1.617 0.616c 0.495 0.484 0.715 1.177 0.715 1.848c 0 1.144 -0.627 2.475 -2.31 2.475c -0.726 0 -1.32 -0.297 -1.727 -0.77c -0.396 -0.473 -0.605 -1.111 -0.605 -1.804Z m 2.167 2.189c 0.946 0 1.529 -0.858 1.529 -2.442c 0 -1.386 -0.715 -1.727 -1.232 -1.727c -1.144 0 -1.518 1.386 -1.518 2.233c 0 0.957 0.231 1.936 1.221 1.936Z "/></symbol><symbol id="gD14A2C15FA7E7E6DA17092C3143CABC8" overflow="visible"><path d="M 0 0m 1.925 1.342v 2.948h 1.023c 0.099 0 0.253 0.044 0.253 0.143v 0.22c 0 0.044 -0.033 0.066 -0.088 0.066h -1.188v 0.627c 0 1.694 0.506 1.958 0.869 1.958c 0.33 0 0.506 -0.132 0.66 -0.517c 0.088 -0.198 0.209 -0.352 0.44 -0.352c 0.187 0 0.451 0.231 0.451 0.451c 0 0.187 -0.121 0.385 -0.352 0.561c -0.286 0.198 -0.572 0.231 -0.99 0.231c -0.924 0 -1.947 -0.803 -1.947 -2.519v -0.44h -0.561c -0.198 0 -0.253 -0.132 -0.253 -0.22v -0.143c 0 -0.055 0.011 -0.066 0.055 -0.066h 0.759v -2.948c 0 -0.913 -0.176 -0.957 -0.77 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.385 0.011 0.77 0.022 1.21 0.022c 0.44 0 0.968 -0.011 1.353 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.858 0.044 -0.924 0.088 -0.924 1.001Z "/></symbol><symbol id="g525D29E90AD4E5DCC336104F62B1760B" overflow="visible"><path d="M 0 0m 1.837 3.146c 0 0.231 0.099 0.363 0.187 0.462c 0.418 0.407 0.979 0.649 1.408 0.649c 0.22 0 0.451 -0.143 0.583 -0.396c 0.11 -0.22 0.132 -0.517 0.132 -0.847v -1.672c 0 -0.902 -0.11 -0.946 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.308 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.803 -0.011 1.166 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.616 0.055 -0.737 0.099 -0.737 1.001v 1.639c 0 0.605 -0.044 1.144 -0.297 1.474c -0.187 0.242 -0.528 0.374 -0.913 0.374c -0.539 0 -1.199 -0.143 -1.87 -0.891c 0 -0.011 -0.011 -0.011 -0.022 -0.022c -0.033 -0.044 -0.088 -0.11 -0.088 0.022l 0.011 2.475c 0 0.715 0.044 1.155 0.044 1.155c 0 0.077 -0.044 0.11 -0.143 0.11c -0.275 -0.11 -1.1 -0.264 -1.54 -0.297c -0.022 -0.088 0 -0.264 0.066 -0.33c 0.033 0 0.066 0 0.099 0c 0.484 -0.033 0.605 -0.033 0.605 -0.902v -4.807c 0 -0.913 -0.132 -0.957 -0.77 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.363 0.011 0.77 0.022 1.21 0.022c 0.418 0 0.781 -0.011 1.089 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.561 0.044 -0.66 0.088 -0.66 1.001Z "/></symbol><symbol id="gEB245AFE22C398BE296AC5F7AF6ADF12" overflow="visible"><path d="M 0 0m 2.024 3.938c -0.066 -0.077 -0.132 -0.099 -0.132 0c -0.011 0.297 -0.033 0.726 -0.088 0.836c -0.022 0.055 -0.044 0.088 -0.132 0.088c -0.308 -0.121 -0.594 -0.22 -1.353 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.594 -0.055 0.715 -0.11 0.715 -0.748v -2.145c 0 -0.902 -0.11 -0.946 -0.77 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.33 0.011 0.77 0.022 1.21 0.022c 0.44 0 0.77 -0.011 1.1 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.561 0.055 -0.671 0.099 -0.671 1.001v 1.804c 0 0.231 0.099 0.363 0.187 0.462c 0.418 0.407 0.913 0.649 1.342 0.649c 0.22 0 0.451 -0.143 0.583 -0.396c 0.11 -0.22 0.132 -0.517 0.132 -0.847v -1.672c 0 -0.902 -0.11 -0.946 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.33 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.836 -0.011 1.166 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.616 0.055 -0.737 0.099 -0.737 1.001v 1.639c 0 0.605 -0.044 1.133 -0.297 1.474c -0.187 0.242 -0.528 0.374 -0.913 0.374c -0.539 0 -1.155 -0.143 -1.804 -0.891Z "/></symbol><symbol id="gEEC20B8710F33D8A6862F31BD530D033" overflow="visible"><path d="M 0 0m 4.884 4.257c 0.209 0 0.407 0.198 0.407 0.418c 0 0.231 -0.209 0.407 -0.506 0.407c -0.286 0 -0.814 -0.187 -1.1 -0.561c -0.132 0.088 -0.495 0.308 -1.144 0.308c -0.979 0 -1.881 -0.66 -1.881 -1.672c 0 -0.594 0.264 -0.935 0.572 -1.232c -0.308 -0.264 -0.484 -0.737 -0.484 -1.111c 0 -0.396 0.22 -0.704 0.506 -0.847c -0.594 -0.352 -0.902 -0.858 -0.902 -1.331c 0 -0.957 0.902 -1.254 1.749 -1.254c 1.485 0 3.091 0.715 3.091 1.903c 0 0.352 -0.165 0.627 -0.484 0.891c -0.429 0.352 -1.199 0.363 -1.606 0.363c -0.198 0 -0.473 -0.022 -0.737 -0.055c -0.165 -0.011 -0.275 -0.022 -0.33 -0.022c -0.319 0 -0.704 0.154 -0.704 0.627c 0 0.22 0.066 0.451 0.198 0.638c 0.264 -0.154 0.572 -0.231 1.001 -0.231c 0.968 0 1.859 0.605 1.859 1.683c 0 0.517 -0.154 0.814 -0.473 1.144c 0.077 0.11 0.297 0.264 0.44 0.264c 0.077 0 0.154 -0.033 0.22 -0.132c 0.044 -0.088 0.187 -0.198 0.308 -0.198Z m -3.432 -4.367c 0.121 -0.033 0.297 -0.055 0.44 -0.055c 0.341 0 0.649 0.033 0.803 0.033c 0.55 0 1.012 -0.011 1.331 -0.187c 0.429 -0.242 0.561 -0.396 0.561 -0.682c 0 -0.792 -1.166 -1.21 -2.156 -1.21c -0.396 0 -1.32 0.319 -1.32 1.067c 0 0.374 0.022 0.649 0.341 1.034Z m 2.057 3.179c 0 -1.023 -0.517 -1.232 -0.924 -1.232c -0.924 0 -1.023 0.781 -1.023 1.485c 0 0.77 0.275 1.166 0.88 1.166c 0.693 0 1.067 -0.506 1.067 -1.419Z "/></symbol><symbol id="g4FC526A993AC97C2A7055B69F4E908C9" overflow="visible"><path d="M 0 0m 2.002 3.938c -0.253 0.374 -0.176 0.385 0.319 0.44c 0.066 0.066 0.066 0.297 0 0.363c -0.297 -0.011 -0.781 -0.022 -1.111 -0.022c -0.33 0 -0.66 0.011 -0.946 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.374 -0.033 0.682 -0.22 0.99 -0.671l 0.957 -1.397c 0.055 -0.077 0.055 -0.11 0.011 -0.165l -0.924 -1.188c -0.44 -0.561 -0.682 -0.594 -1.067 -0.616c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.22 0.011 0.462 0.022 0.792 0.022c 0.33 0 0.638 -0.011 0.924 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.396 0.044 -0.484 0.088 -0.242 0.44l 0.693 1.001c 0.088 0.132 0.132 0.121 0.198 0.022l 0.638 -0.88c 0.385 -0.528 0.209 -0.55 -0.143 -0.583c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.33 0.011 0.693 0.022 1.089 0.022c 0.418 0 0.715 -0.011 0.979 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.495 0.033 -0.66 0.066 -1.1 0.693l -0.99 1.397c -0.044 0.066 -0.055 0.099 0 0.165l 0.924 1.177c 0.407 0.517 0.671 0.572 1.067 0.605c 0.066 0.066 0.066 0.297 0 0.363c -0.22 -0.011 -0.473 -0.022 -0.803 -0.022c -0.33 0 -0.638 0.011 -0.924 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.407 -0.044 0.528 -0.077 0.264 -0.451l -0.715 -1.001c -0.077 -0.11 -0.121 -0.099 -0.209 0.022Z "/></symbol><symbol id="gF9510C9866DCA99AFC3FC8A8DB318BDC" overflow="visible"><path d="M 0 0m 1.87 3.938c -0.011 0.33 -0.033 0.726 -0.088 0.836c -0.022 0.055 -0.044 0.088 -0.132 0.088c -0.308 -0.121 -0.594 -0.22 -1.353 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.594 -0.055 0.715 -0.11 0.715 -0.748v -2.145c 0 -0.902 -0.143 -0.957 -0.748 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.33 0.011 0.748 0.022 1.188 0.022c 0.44 0 0.781 -0.011 1.111 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.561 0.055 -0.682 0.099 -0.682 1.001v 1.804c 0 0.231 0.099 0.363 0.187 0.462c 0.44 0.429 0.847 0.649 1.188 0.649c 0.418 0 0.726 -0.264 0.726 -1.001v -1.914c 0 -0.902 -0.088 -0.957 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.275 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.803 -0.011 1.078 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.55 0.044 -0.649 0.099 -0.649 1.001v 1.749c 0 0.154 0 0.308 -0.011 0.44c 0.528 0.583 1.023 0.726 1.452 0.726c 0.418 0 0.66 -0.242 0.66 -0.979v -1.936c 0 -0.902 -0.11 -0.957 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.275 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.825 -0.011 1.133 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.605 0.044 -0.704 0.099 -0.704 1.001v 1.738c 0 0.979 -0.165 1.749 -1.133 1.749c -0.561 0 -1.243 -0.209 -1.815 -0.814c -0.033 -0.033 -0.099 -0.088 -0.121 0.011c -0.099 0.451 -0.528 0.803 -1.1 0.803c -0.638 0 -1.21 -0.374 -1.672 -0.891c -0.055 -0.055 -0.121 -0.132 -0.132 0Z "/></symbol><symbol id="g36F90904A4043C6A677E73471A30013F" overflow="visible"><path d="M 0 0m 1.045 1.342c 0 -0.913 -0.121 -0.968 -0.792 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.385 0.011 0.792 0.022 1.232 0.022c 0.44 0 0.858 -0.011 1.221 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.671 0.033 -0.792 0.088 -0.792 1.001v 5.071c 0 0.715 0.044 1.155 0.044 1.155c 0 0.077 -0.044 0.11 -0.143 0.11c -0.275 -0.11 -1.1 -0.264 -1.54 -0.297c -0.022 -0.088 0 -0.264 0.066 -0.33c 0.638 -0.044 0.704 -0.077 0.704 -0.902Z "/></symbol></defs></svg></div></div><div class="ep-translate"><table><thead><tr><th>In words</th><th>In symbols</th></tr></thead><tbody><tr><td>the objects the method works on</td><td><math><mi>𝒳︀</mi></math></td></tr><tr><td>the parameter that controls it</td><td><math><mi>𝜀</mi></math></td></tr></tbody></table></div><div class="ep-env ep-definition"><strong class="ep-env-name">Definition 1 (the central object).</strong> The formal statement of what the picture showed.</div><figure id="loc-2" class="ep-algorithm" data-label="alg:method"><figcaption><strong>Algorithm 1</strong>: The method.</figcaption><div class="ep-code"><div class="ep-line ep-spec" style="--depth: 0"><span class="ep-n"></span><span class="ep-body"><strong>Require:</strong> the input</span></div><div class="ep-line ep-spec" style="--depth: 0"><span class="ep-n"></span><span class="ep-body"><strong>Ensure:</strong> the output</span></div><div class="ep-line" style="--depth: 0" data-n="1"><span class="ep-n">1</span><span class="ep-body"><strong>repeat</strong></span></div><div class="ep-line" style="--depth: 1" data-n="2"><span class="ep-n">2</span><span class="ep-body">one step of the method</span><span class="ep-note">why it is needed</span></div><div class="ep-line" style="--depth: 0" data-n="3"><span class="ep-n">3</span><span class="ep-body"><strong>until</strong> nothing changes</span></div></div></figure><section class="ep-step" data-code="alg:method" data-focus="2"><div class="ep-step-head"><span class="ep-step-n">1</span><span class="ep-step-title">The first step</span><span class="ep-step-ref"><a href="#loc-2">Algorithm 1</a></span></div><div class="ep-step-body"><div class="ep-step-text"><div class="ep-code"><div class="ep-line ep-dim ep-spec" style="--depth: 0"><span class="ep-n"></span><span class="ep-body"><strong>Require:</strong> the input</span></div><div class="ep-line ep-dim ep-spec" style="--depth: 0"><span class="ep-n"></span><span class="ep-body"><strong>Ensure:</strong> the output</span></div><div class="ep-line ep-dim" style="--depth: 0" data-n="1"><span class="ep-n">1</span><span class="ep-body"><strong>repeat</strong></span></div><div class="ep-line ep-focus" style="--depth: 1" data-n="2"><span class="ep-n">2</span><span class="ep-body">one step of the method</span></div><div class="ep-line ep-dim" style="--depth: 0" data-n="3"><span class="ep-n">3</span><span class="ep-body"><strong>until</strong> nothing changes</span></div></div><div class="ep-narration">What the highlighted line does, in words, on the running example.</div></div><div class="ep-picture"><svg style="overflow: visible; width: 15.461703651em; height: 9.01932713em; display: block" viewBox="0 0 170.078740157 99.212598425" width="170.078740157pt" height="99.212598425pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:h5="http://www.w3.org/1999/xhtml"><path fill="#ebebeb" fill-rule="nonzero" d="M 0 0m 0 4c 0 -2.209138999 1.790861001 -4 4 -4h 162.078740157c 2.209138999 0 4 1.790861001 4 4v 91.212598425c 0 2.209138999 -1.790861001 4 -4 4h -162.078740157c -2.209138999 0 -4 -1.790861001 -4 -4Z "/><g transform="matrix(1 0 0 -1 48.458870079 53.225299213)"><use xlink:href="#g162FFC49A5D51E5E20A023FB65F6BB60" x="0" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g525D29E90AD4E5DCC336104F62B1760B" x="8.217" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g9787446D80B11CDE2529516BF2D1ACCA" x="14.135" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gB38329E71763B8BD4CF776D24C5AFFE1" x="19.162" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g36F90904A4043C6A677E73471A30013F" x="25.388" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gDD50B131DFBA2C7EA73123CA4C98C33" x="28.292" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gEB245AFE22C398BE296AC5F7AF6ADF12" x="31.273" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="37.235" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g5BA3B744496DE638A69C45D17B8B8178" x="44.902" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g7FF42B92D9D80783DC2C1CC317042C56" x="52.767" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g5E76F8DBE7C3C7A9A461E8EC1D70F6FB" x="58.333" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#gBFE09989B12480F1B7796D69E0D7287C" x="63.954" y="0" fill="#000000" fill-rule="nonzero"/><use xlink:href="#g4E5D026409004C23B788CF76C0C2AF69" x="68.871" y="0" fill="#000000" fill-rule="nonzero"/></g><defs><symbol id="g162FFC49A5D51E5E20A023FB65F6BB60" overflow="visible"><path d="M 0 0m 2.233 4.378c 0.066 0.066 0.066 0.297 0 0.363c -0.33 -0.011 -0.715 -0.022 -1.111 -0.022c -0.418 0 -0.715 0.011 -1.001 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.517 -0.055 0.638 -0.165 0.869 -0.737l 1.441 -3.553c 0.066 -0.154 0.154 -0.22 0.264 -0.22c 0.099 0 0.187 0.066 0.264 0.242l 1.111 2.706l 1.133 -2.728c 0.066 -0.154 0.154 -0.22 0.264 -0.22c 0.099 0 0.187 0.066 0.253 0.231l 1.441 3.487c 0.176 0.451 0.363 0.759 0.924 0.792c 0.066 0.066 0.066 0.297 0 0.363c -0.22 -0.011 -0.462 -0.022 -0.792 -0.022c -0.33 0 -0.792 0.011 -1.122 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.825 -0.044 0.715 -0.363 0.561 -0.748l -0.924 -2.288c -0.11 -0.275 -0.154 -0.275 -0.242 -0.044l -0.946 2.409c -0.209 0.517 -0.187 0.627 0.396 0.671c 0.066 0.066 0.066 0.297 0 0.363c -0.33 -0.011 -0.77 -0.022 -1.1 -0.022c -0.275 0 -0.638 0.011 -0.968 0.022c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.517 -0.044 0.649 -0.363 0.847 -0.858l 0.066 -0.176l -0.77 -1.947c -0.143 -0.363 -0.165 -0.374 -0.308 -0.022l -0.88 2.266c -0.209 0.528 -0.198 0.704 0.33 0.737Z "/></symbol><symbol id="g525D29E90AD4E5DCC336104F62B1760B" overflow="visible"><path d="M 0 0m 1.837 3.146c 0 0.231 0.099 0.363 0.187 0.462c 0.418 0.407 0.979 0.649 1.408 0.649c 0.22 0 0.451 -0.143 0.583 -0.396c 0.11 -0.22 0.132 -0.517 0.132 -0.847v -1.672c 0 -0.902 -0.11 -0.946 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.308 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.803 -0.011 1.166 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.616 0.055 -0.737 0.099 -0.737 1.001v 1.639c 0 0.605 -0.044 1.144 -0.297 1.474c -0.187 0.242 -0.528 0.374 -0.913 0.374c -0.539 0 -1.199 -0.143 -1.87 -0.891c 0 -0.011 -0.011 -0.011 -0.022 -0.022c -0.033 -0.044 -0.088 -0.11 -0.088 0.022l 0.011 2.475c 0 0.715 0.044 1.155 0.044 1.155c 0 0.077 -0.044 0.11 -0.143 0.11c -0.275 -0.11 -1.1 -0.264 -1.54 -0.297c -0.022 -0.088 0 -0.264 0.066 -0.33c 0.033 0 0.066 0 0.099 0c 0.484 -0.033 0.605 -0.033 0.605 -0.902v -4.807c 0 -0.913 -0.132 -0.957 -0.77 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.363 0.011 0.77 0.022 1.21 0.022c 0.418 0 0.781 -0.011 1.089 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.561 0.044 -0.66 0.088 -0.66 1.001Z "/></symbol><symbol id="g9787446D80B11CDE2529516BF2D1ACCA" overflow="visible"><path d="M 0 0m 3.223 0.528c 0.066 -0.341 0.187 -0.638 0.737 -0.638c 0.418 0 0.814 0.187 1.045 0.407c -0.022 0.132 -0.066 0.231 -0.187 0.297c -0.077 -0.066 -0.264 -0.176 -0.407 -0.176c -0.319 0 -0.33 0.429 -0.33 0.935v 1.617c 0 1.562 -0.858 1.859 -1.661 1.859c -0.902 0 -1.815 -0.594 -1.815 -1.221c 0 -0.264 0.132 -0.396 0.385 -0.396c 0.319 0 0.517 0.231 0.517 0.374c 0 0.077 -0.011 0.154 -0.033 0.198c -0.011 0.033 -0.022 0.099 -0.022 0.22c 0 0.341 0.462 0.462 0.88 0.462c 0.374 0 0.891 -0.187 0.891 -1.43c 0 -0.077 -0.033 -0.121 -0.066 -0.132l -0.946 -0.231c -1.056 -0.264 -1.815 -0.847 -1.815 -1.595c 0 -0.902 0.616 -1.188 1.386 -1.188c 0.385 0 0.715 0.088 1.199 0.462l 0.22 0.176Z m 0 2.035v -1.452c 0 -0.143 -0.066 -0.22 -0.154 -0.286c -0.286 -0.231 -0.66 -0.484 -0.968 -0.484c -0.55 0 -0.792 0.44 -0.792 0.781c 0 0.495 0.231 1.001 1.045 1.21Z "/></symbol><symbol id="gB38329E71763B8BD4CF776D24C5AFFE1" overflow="visible"><path d="M 0 0m 0.473 4.719c -0.154 0 -0.198 -0.132 -0.198 -0.22v -0.143c 0 -0.055 0.011 -0.066 0.055 -0.066h 0.649v -3.311c 0 -0.781 0.341 -1.089 0.847 -1.089c 0.506 0 1.056 0.242 1.485 0.726c -0.022 0.11 -0.088 0.176 -0.198 0.187c -0.286 -0.22 -0.616 -0.308 -0.902 -0.308c -0.297 0 -0.363 0.33 -0.363 1.012v 2.783h 1.144c 0.11 0 0.264 0.044 0.264 0.143v 0.22c 0 0.044 -0.033 0.066 -0.088 0.066h -1.32v 0.429c 0 0.715 0.044 1.155 0.044 1.155c 0 0.066 -0.033 0.099 -0.088 0.099c -0.044 0 -0.143 -0.044 -0.242 -0.099c -0.121 -0.066 -0.231 -0.121 -0.374 -0.154c -0.132 -0.044 -0.242 -0.077 -0.242 -0.154c 0 -0.132 0.033 -0.055 0.033 -1.276Z "/></symbol><symbol id="g36F90904A4043C6A677E73471A30013F" overflow="visible"><path d="M 0 0m 1.045 1.342c 0 -0.913 -0.121 -0.968 -0.792 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.385 0.011 0.792 0.022 1.232 0.022c 0.44 0 0.858 -0.011 1.221 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.671 0.033 -0.792 0.088 -0.792 1.001v 5.071c 0 0.715 0.044 1.155 0.044 1.155c 0 0.077 -0.044 0.11 -0.143 0.11c -0.275 -0.11 -1.1 -0.264 -1.54 -0.297c -0.022 -0.088 0 -0.264 0.066 -0.33c 0.638 -0.044 0.704 -0.077 0.704 -0.902Z "/></symbol><symbol id="gDD50B131DFBA2C7EA73123CA4C98C33" overflow="visible"><path d="M 0 0m 1.991 1.342v 2.189c 0 0.55 0.044 1.254 0.044 1.254c 0 0.044 -0.055 0.077 -0.143 0.077c -0.308 -0.121 -0.748 -0.22 -1.507 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.605 -0.055 0.715 -0.121 0.715 -0.748v -2.145c 0 -0.913 -0.121 -0.946 -0.792 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.363 0.011 0.792 0.022 1.232 0.022c 0.44 0 0.858 -0.011 1.221 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.671 0.044 -0.792 0.088 -0.792 1.001Z m -1.001 5.247c 0 -0.286 0.264 -0.572 0.528 -0.572c 0.308 0 0.572 0.297 0.572 0.528c 0 0.264 -0.231 0.572 -0.528 0.572c -0.264 0 -0.572 -0.264 -0.572 -0.528Z "/></symbol><symbol id="gEB245AFE22C398BE296AC5F7AF6ADF12" overflow="visible"><path d="M 0 0m 2.024 3.938c -0.066 -0.077 -0.132 -0.099 -0.132 0c -0.011 0.297 -0.033 0.726 -0.088 0.836c -0.022 0.055 -0.044 0.088 -0.132 0.088c -0.308 -0.121 -0.594 -0.22 -1.353 -0.319c -0.022 -0.066 0 -0.242 0.022 -0.308c 0.594 -0.055 0.715 -0.11 0.715 -0.748v -2.145c 0 -0.902 -0.11 -0.946 -0.77 -1.001c -0.066 -0.066 -0.066 -0.297 0 -0.363c 0.33 0.011 0.77 0.022 1.21 0.022c 0.44 0 0.77 -0.011 1.1 -0.022c 0.066 0.066 0.066 0.297 0 0.363c -0.561 0.055 -0.671 0.099 -0.671 1.001v 1.804c 0 0.231 0.099 0.363 0.187 0.462c 0.418 0.407 0.913 0.649 1.342 0.649c 0.22 0 0.451 -0.143 0.583 -0.396c 0.11 -0.22 0.132 -0.517 0.132 -0.847v -1.672c 0 -0.902 -0.11 -0.946 -0.682 -1.001c -0.055 -0.066 -0.055 -0.297 0 -0.363c 0.33 0.011 0.682 0.022 1.122 0.022c 0.44 0 0.836 -0.011 1.166 -0.022c 0.055 0.066 0.055 0.297 0 0.363c -0.616 0.055 -0.737 0.099 -0.737 1.001v 1.639c 0 0.605 -0.044 1.133 -0.297 1.474c -0.187 0.242 -0.528 0.374 -0.913 0.374c -0.539 0 -1.155 -0.143 -1.804 -0.891Z "/></symbol><symbol id="gBFE09989B12480F1B7796D69E0D7287C" overflow="visible"><path d="M 0 0m 4.246 1.023c -0.407 -0.418 -0.726 -0.594 -1.364 -0.594c -0.396 0 -0.858 0.231 -1.199 0.792c -0.22 0.363 -0.352 0.869 -0.352 1.507l 2.926 -0.022c 0.132 0 0.209 0.066 0.209 0.187c 0 0.924 -0.33 1.914 -1.859 1.914c -0.957 0 -2.2 -0.913 -2.2 -2.585c 0 -0.616 0.154 -1.21 0.517 -1.628c 0.374 -0.44 0.891 -0.704 1.683 -0.704c 0.836 0 1.43 0.385 1.87 0.957c -0.033 0.11 -0.099 0.165 -0.231 0.176Z m -2.882 2.079c 0.209 1.243 0.979 1.342 1.243 1.342c 0.418 0 0.913 -0.231 0.913 -1.155c 0 -0.099 -0.044 -0.154 -0.165 -0.154Z "/></symbol><symbol id="g5BA3B744496DE638A69C45D17B8B8178" overflow="visible"><path d="M 0 0m 0.671 5.148c 0 -0.231 0.209 -0.429 0.44 -0.429c 0.187 0 0.517 0.198 0.517 0.44c 0 0.088 -0.022 0.154 -0.044 0.231c -0.022 0.077 -0.088 0.176 -0.088 0.264c 0 0.275 0.286 0.671 1.089 0.671c 0.396 0 0.957 -0.275 0.957 -1.331c 0 -0.704 -0.253 -1.276 -0.902 -1.936l -0.814 -0.803c -1.078 -1.1 -1.254 -1.628 -1.254 -2.277c 0 0 0.561 0.022 0.913 0.022h 1.925c 0.352 0 0.858 -0.022 0.858 -0.022c 0.143 0.583 0.253 1.408 0.264 1.738c -0.066 0.055 -0.209 0.077 -0.319 0.055c -0.187 -0.781 -0.374 -1.056 -0.77 -1.056h -1.958c 0 0.528 0.759 1.276 0.814 1.331l 1.111 1.067c 0.627 0.605 1.1 1.089 1.1 1.925c 0 1.188 -0.968 1.672 -1.859 1.672c -1.221 0 -1.98 -0.902 -1.98 -1.562Z "/></symbol><symbol id="g7FF42B92D9D80783DC2C1CC317042C56" overflow="visible"><path d="M 0 0m 3.674 0.55c 0.055 0.044 0.154 0.066 0.165 -0.011c 0.033 -0.264 0.121 -0.649 0.121 -0.649c 0.088 -0.033 0.143 -0.022 0.209 0c 0.242 0.198 0.627 0.363 1.298 0.44c 0.066 0.066 0.066 0.231 0 0.297c -0.704 0.055 -0.803 0.264 -0.803 0.803v 4.983c 0 0.715 0.044 1.155 0.044 1.155c 0 0.077 -0.044 0.11 -0.143 0.11c -0.275 -0.11 -1.1 -0.264 -1.54 -0.297c -0.022 -0.088 0 -0.264 0.066 -0.33c 0.033 0 0.066 0 0.099 0c 0.484 -0.033 0.605 -0.033 0.605 -0.902v -1.408c 0 -0.077 -0.022 -0.099 -0.099 -0.099c -0.044 0 -0.495 0.187 -0.858 0.187c -0.726 0 -1.21 -0.242 -1.65 -0.66c -0.473 -0.473 -0.759 -1.122 -0.759 -1.936c 0 -1.353 0.682 -2.343 1.87 -2.343c 0.429 0 0.836 0.22 1.375 0.66Z m 0.121 0.814c 0 -0.209 -0.022 -0.297 -0.176 -0.429c -0.407 -0.352 -0.759 -0.528 -1.034 -0.528c -0.594 0 -1.21 0.649 -1.21 2.024c 0 0.792 0.154 1.232 0.319 1.463c 0.341 0.517 0.803 0.55 1.023 0.55c 0.396 0 0.671 -0.143 0.891 -0.396c 0.154 -0.176 0.187 -0.253 0.187 -0.594Z "/></symbol><symbol id="g5E76F8DBE7C3C7A9A461E8EC1D70F6FB" overflow="visible"><path d="M 0 0m 0.451 2.255c 0 -1.122 0.748 -2.365 2.31 -2.365c 0.704 0 1.243 0.253 1.617 0.616c 0.495 0.484 0.715 1.177 0.715 1.848c 0 1.144 -0.627 2.475 -2.31 2.475c -0.726 0 -1.32 -0.297 -1.727 -0.77c -0.396 -0.473 -0.605 -1.111 -0.605 -1.804Z m 2.167 2.189c 0.946 0 1.529 -0.858 1.529 -2.442c 0 -1.386 -0.715 -1.727 -1.232 -1.727c -1.144 0 -1.518 1.386 -1.518 2.233c 0 0.957 0.231 1.936 1.221 1.936Z "/></symbol><symbol id="g4E5D026409004C23B788CF76C0C2AF69" overflow="visible"><path d="M 0 0m 0.528 1.518c 0.044 -0.539 0.077 -1.056 0.077 -1.518c 0.11 0.022 0.22 0.033 0.275 0.033c 0.077 0 0.143 0 0.22 -0.022c 0.297 -0.077 0.594 -0.121 1.001 -0.121c 0.616 0 1.749 0.297 1.749 1.386c 0 0.748 -0.539 1.188 -1.287 1.463c -0.66 0.253 -1.1 0.418 -1.1 1.023c 0 0.451 0.396 0.704 0.77 0.704c 0.242 0 0.88 -0.088 1.023 -1.023c 0.066 -0.066 0.286 -0.055 0.352 0.011c 0.033 0.396 0.055 0.803 0.066 1.166c -0.341 0.055 -0.869 0.209 -1.441 0.209c -0.814 0 -1.551 -0.528 -1.551 -1.232c 0 -0.803 0.363 -1.144 1.21 -1.496c 0.913 -0.374 1.122 -0.605 1.122 -1.078c 0 -0.539 -0.528 -0.77 -0.935 -0.77c -0.429 0 -0.671 0.143 -0.781 0.264c -0.242 0.253 -0.363 0.737 -0.429 1.012c -0.066 0.066 -0.275 0.055 -0.341 -0.011Z "/></symbol></defs></svg></div></div></section><div class="ep-env ep-theorem"><strong class="ep-env-name">Theorem 1 (why it works).</strong> The property that makes the method correct.</div><div class="ep-proof"><em>Proof.</em> Why it holds, in a few sentences. <span class="ep-qed">∎</span></div><aside class="ep-takeaway"><strong>In one line.</strong> The section’s idea in one sentence.</aside></article></body></html>

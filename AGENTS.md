@@ -31,7 +31,7 @@ Run from the repository root. Needs the Typst CLI at the version in `.typst-vers
 
 | Command | What it does |
 | --- | --- |
-| `scripts/check.sh` | Builds the template and the gallery as PDF, PNG pages and HTML, fails on any Typst warning, and compares the output with the references in `tests/ref/` (only on the pinned Typst version). Run before every commit. |
+| `scripts/check.sh` | Builds the template and the gallery as PDF, PNG pages and HTML, fails on any Typst warning, builds the template from the package as Universe receives it (without what `exclude` leaves out), checks that every `@preview/epiphany:` import names the current version, and compares the output with the references in `tests/ref/` (only on the pinned Typst version). Run before every commit. |
 | `scripts/check.sh --update` | Rewrites the references after an intended change to the output. Look at the new PNGs before committing them. |
 | `scripts/site.sh` | Builds the gallery website (`site/`): the gallery as standalone HTML with its PDF and live-figure demo. Open `site/index.html`, or serve the folder. |
 | `scripts/thumbnail.sh` | Renders `template/thumbnail.png`, the template preview Typst Universe requires, from the template's first page. |
