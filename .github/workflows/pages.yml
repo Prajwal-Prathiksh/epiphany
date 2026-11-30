@@ -1,0 +1,48 @@
+# Publishes the package's website (scripts/site.sh: the gallery as a web page, its PDF and its
+# live figure) to GitHub Pages on every push to main. Needs Pages set to "GitHub Actions" in the
+# repository's settings.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Typst
+        run: |
+          mkdir -p "$RUNNER_TEMP/typst"
+          curl -fsSL "https://github.com/typst/typst/releases/download/v$(cat .typst-version)/typst-x86_64-unknown-linux-musl.tar.xz" \
+            | tar -xJ -C "$RUNNER_TEMP/typst" --strip-components=1
+          echo "$RUNNER_TEMP/typst" >> "$GITHUB_PATH"
+
+      - name: Build the site
+        run: scripts/site.sh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
