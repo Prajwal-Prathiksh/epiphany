@@ -19,7 +19,7 @@
   ],
   lists: ((image, [Figures]), (table, [Tables]), ("algorithm", [Algorithms])),
   url: site,
-  web: (pdf: "epiphany-gallery.pdf", scripts: ("binary-search.js",)),
+  web: (pdf: "epiphany-gallery.pdf", styles: ("site.css",), scripts: ("binary-search.js",)),
 )
 
 // ---- The running example, and its pictures ----
@@ -221,4 +221,15 @@ again and the loop never ends.]
 #implementation[With fixed-width integers, $l + h$ can overflow before the halving;
 $m <- l + floor((h - l) \/ 2)$ gives the same middle without it.]
 
-#callout([Further reading], "result")[Knuth, _The Art of Computer Programming_, Volume 3, §6.2.1.]
+#callout([Further reading], "result")[Binary search and its variants, with their history and
+exact costs, are in §6.2.1 of @knuth1998.]
+
+#heading(numbering: none)[Colophon] <sec:colophon>
+
+This document is written in Typst, the programmable markup language for typesetting that Laurenz
+Mädje and Martin Haug began at TU Berlin @maedje2022 @haug2022. Typst builds both of its versions
+from the same source: the PDF, and the web page through its HTML export, where the live figure is a
+script plugged into the page. Every picture is drawn with Typst's own shapes, from the data the live
+figure starts from. The primitives come from epiphany, an MIT-licensed Typst package.
+
+#bibliography("references.bib", title: [References], style: "ieee")

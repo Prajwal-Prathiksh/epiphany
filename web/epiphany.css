@@ -190,6 +190,11 @@ body:has(> .ep-doc) {
   text-decoration: none;
 }
 
+/* An unnumbered section (a colophon, the references) lines up with the numbered titles. */
+.ep-toc li a:not(:has(.prefix)) {
+  padding-left: 1.8rem;
+}
+
 .ep-toc .prefix {
   min-width: 1.2rem;
   color: var(--ep-accent);
