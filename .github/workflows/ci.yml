@@ -21,7 +21,7 @@ jobs:
       matrix:
         typst: [pinned, latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Typst
         run: |
@@ -41,7 +41,7 @@ jobs:
 
       - name: Keep the output of a failed check
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: out-typst-${{ matrix.typst }}
           path: out/

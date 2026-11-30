@@ -1,10 +1,11 @@
 # Publishes the package's website (scripts/site.sh: the gallery as a web page, its PDF and its
-# live figure) to GitHub Pages. Runs only when started from the Actions tab; TODO.md lists what
-# comes before it runs on every push to main. Needs Pages set to "GitHub Actions" in the
-# repository's settings.
+# live figure) to GitHub Pages, at https://prajwal-prathiksh.github.io/epiphany/, on every push to
+# main. Needs Pages set to "GitHub Actions" in the repository's settings.
 name: Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Typst
         run: |
@@ -32,7 +33,7 @@ jobs:
       - name: Build the site
         run: scripts/site.sh
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -44,4 +45,4 @@ jobs:
       url: ${{ steps.deployment.outputs.url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
