@@ -34,7 +34,7 @@ Run from the repository root. Needs the Typst CLI at the version in `.typst-vers
 | `scripts/check.sh` | Builds the template and the gallery as PDF, PNG pages and HTML, fails on any Typst warning, builds the template from the package as Universe receives it (without what `exclude` leaves out), checks that every `@preview/epiphany:` import names the current version, and compares the output with the references in `tests/ref/` (only on the pinned Typst version). Run before every commit. |
 | `scripts/check.sh --update` | Rewrites the references after an intended change to the output. Look at the new PNGs before committing them. |
 | `scripts/site.sh` | Builds the gallery website (`site/`): the gallery as standalone HTML with its PDF and live-figure demo. Open `site/index.html`, or serve the folder. |
-| `scripts/thumbnail.sh` | Renders `template/thumbnail.png`, the template preview Typst Universe requires, from the template's first page. |
+| `scripts/thumbnail.sh` | Renders `thumbnail.png`, the template preview Typst Universe requires, from the template's first page. |
 | `scripts/install.sh` | Links this checkout into the machine's Typst package directory as `@preview/epiphany:<version>`, so other projects can import it before (or instead of) the published version. |
 
 Every script that compiles passes `--package-path .typst-packages`, where `scripts/lib.sh` links
@@ -81,7 +81,7 @@ in their import. That makes the published surface a contract:
   (without what `exclude` in `typst.toml` leaves out) to `typst/packages` as
   `packages/preview/epiphany/X.Y.Z/`.
 - **Universe rules** ([manifest docs](https://github.com/typst/packages/blob/main/docs/manifest.md)):
-  the template needs `thumbnail.png`; everything not needed to use the package stays out of the
+  the template needs a `thumbnail.png`, outside `template/` (which `typst init` copies); everything not needed to use the package stays out of the
   bundle (`exclude`); the README is the package's page, so it documents every public primitive.
 
 ## Scratch directory
