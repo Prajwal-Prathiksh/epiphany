@@ -22,3 +22,5 @@ The first release.
   `web: (standalone: false)`. `drawing` makes a Typst drawing an inline SVG.
 - Live figures: `live` is an interactive figure on the web and a still picture with a link in the
   PDF; `web/live.js` provides `register` and `lightLines` for the page's widgets.
+- The template, `typst init @preview/epiphany:0.1.0`: one section in the recommended order, under
+  MIT No Attribution, so a document started from it carries no license notice.

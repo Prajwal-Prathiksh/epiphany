@@ -196,5 +196,8 @@ Typst release as well.
 
 ## License
 
-MIT. The package is developed at
+The package is licensed under MIT ([`LICENSE`](LICENSE)). The template in `template/`, which
+`typst init` copies into a new project, is licensed under MIT No Attribution
+([`LICENSE-MIT-0`](LICENSE-MIT-0)): a document started from it is yours, with no notice to keep.
+The package is developed at
 [github.com/Prajwal-Prathiksh/epiphany](https://github.com/Prajwal-Prathiksh/epiphany).
