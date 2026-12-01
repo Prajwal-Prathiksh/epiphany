@@ -230,6 +230,6 @@ This document is written in Typst, the programmable markup language for typesett
 Mädje and Martin Haug began at TU Berlin @maedje2022 @haug2022. Typst builds both of its versions
 from the same source: the PDF, and the web page through its HTML export, where the live figure is a
 script plugged into the page. Every picture is drawn with Typst's own shapes, from the data the live
-figure starts from. The primitives come from epiphany, an MIT-licensed Typst package.
+figure starts from. The primitives come from epiphany, a Typst package under the MIT No Attribution license.
 
 #bibliography("references.bib", title: [References], style: "ieee")
