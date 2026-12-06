@@ -20,6 +20,9 @@ is about highlighted, so the reader never has to turn back to find "line 7".
 
 ## Getting started
 
+epiphany is on [Typst Universe](https://typst.app/universe/package/epiphany) as
+`@preview/epiphany`, so Typst downloads it the first time a document uses it.
+
 ```sh
 typst init @preview/epiphany:0.1.0 my-explainer
 ```
